@@ -46,6 +46,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--min-edge", type=float, default=None, help="Ventaja mínima 0-1")
     parser.add_argument("--simulations", type=int, default=None, help="Simulaciones Monte Carlo")
     parser.add_argument("--all", action="store_true", help="Muestra todos los partidos, no solo recomendados")
+    parser.add_argument("--telegram", action="store_true", help="Envía los picks recomendados a Telegram")
     return parser
 
 
@@ -98,7 +99,22 @@ def main(argv: list[str] | None = None) -> int:
 
     print("\n" + "-" * 70)
     print(DISCLAIMER)
+
+    if args.telegram:
+        _send_telegram(brain, day)
     return 0
+
+
+def _send_telegram(brain: BettingBrain, day: date) -> None:
+    from .notifiers import TelegramNotifier
+
+    recommended = brain.daily_picks(day)
+    total = len(brain.provider.fetch_matches(day))
+    try:
+        TelegramNotifier().send_picks(recommended, day, total_matches=total)
+        print(f"\n📲 Telegram: enviados {len(recommended)} picks.")
+    except (ValueError, RuntimeError) as exc:
+        print(f"\n📲 Telegram: no se pudo enviar ({exc}).")
 
 
 if __name__ == "__main__":  # pragma: no cover

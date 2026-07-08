@@ -48,6 +48,8 @@ def build_pick(
         rationale.append("El modelo estima MÁS probabilidad que la cuota implícita: hay valor.")
     else:
         rationale.append("La cuota ya refleja (o supera) la probabilidad del modelo: sin valor claro.")
+    if match.home.yellow_cards_avg or match.away.yellow_cards_avg:
+        rationale.append(f"Disciplina: {match.cards_insight()}.")
 
     return Pick(
         match=match,

@@ -24,6 +24,9 @@ class TeamForm:
     goals_conceded_avg: float
     # Resultados recientes como lista de 'W' (gana), 'D' (empata), 'L' (pierde).
     recent_results: tuple[str, ...] = field(default_factory=tuple)
+    # Promedios disciplinarios por partido.
+    yellow_cards_avg: float = 0.0
+    red_cards_avg: float = 0.0
 
     @property
     def points_last5(self) -> int:
@@ -71,6 +74,22 @@ class Match:
     @property
     def label(self) -> str:
         return f"{self.home.name} vs {self.away.name}"
+
+    @property
+    def expected_cards(self) -> float:
+        """Tarjetas amarillas totales esperadas (suma de promedios de ambos equipos)."""
+        return round(self.home.yellow_cards_avg + self.away.yellow_cards_avg, 1)
+
+    def cards_insight(self) -> str:
+        """Lectura rápida del mercado disciplinario del partido."""
+        total = self.expected_cards
+        if total >= 5.0:
+            tag = "partido caliente: tendencia a MÁS de 4.5 tarjetas"
+        elif total <= 3.0:
+            tag = "partido tranquilo: tendencia a MENOS de 3.5 tarjetas"
+        else:
+            tag = "tarjetas en rango medio"
+        return f"~{total} amarillas esperadas ({tag})"
 
 
 @dataclass(frozen=True)

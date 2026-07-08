@@ -4,6 +4,24 @@ from __future__ import annotations
 
 import os
 from dataclasses import dataclass
+from pathlib import Path
+
+
+def load_dotenv(path: str | os.PathLike[str] = ".env") -> None:
+    """Carga variables de un archivo .env al entorno (sin dependencias externas).
+
+    No sobreescribe variables ya presentes en el entorno.
+    """
+    env_path = Path(path)
+    if not env_path.is_file():
+        return
+    for line in env_path.read_text().splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, _, value = line.partition("=")
+        key, value = key.strip(), value.strip().strip('"').strip("'")
+        os.environ.setdefault(key, value)
 
 
 @dataclass(frozen=True)
@@ -25,6 +43,8 @@ class Settings:
 
     @classmethod
     def from_env(cls) -> Settings:
+        load_dotenv()
+
         def _float(name: str, default: float) -> float:
             raw = os.environ.get(name)
             return float(raw) if raw else default

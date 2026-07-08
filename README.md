@@ -33,6 +33,8 @@ providers/  -> de dónde salen eventos + cuotas (demo, The Odds API)
 analysis/   -> los modelos/analistas + el ensemble ("las IAs")
 value.py    -> value bet + confianza
 engine.py   -> el "cerebro" que orquesta todo
+notifiers/  -> envío a Telegram
+web.py      -> dashboard web (todos los partidos, recomendados en verde)
 cli.py      -> línea de comandos
 ```
 
@@ -65,6 +67,27 @@ Opciones útiles:
 caliente-bot --min-confidence 0.7 --min-edge 0.05   # más estricto
 caliente-bot --simulations 5000                     # más simulaciones
 caliente-bot --all                                  # ver todos los partidos
+caliente-bot --telegram                             # envía los picks a Telegram
+```
+
+### Telegram
+
+Crea un bot con [@BotFather](https://t.me/BotFather), consigue tu `chat_id` con
+[@userinfobot](https://t.me/userinfobot) y ponlos en `.env`:
+
+```bash
+TELEGRAM_BOT_TOKEN=123456:ABC...
+TELEGRAM_CHAT_ID=987654321
+caliente-bot --provider demo --telegram
+```
+
+### Dashboard web
+
+Muestra **todos** los partidos del día; los recomendados por valor aparecen en
+**verde**. Incluye botón para enviar los picks a Telegram.
+
+```bash
+caliente-bot-dashboard --provider demo        # abre en http://127.0.0.1:5000
 ```
 
 ## Configuración
@@ -73,6 +96,8 @@ Variables de entorno (ver `.env.example`):
 
 | Variable | Descripción | Default |
 |---|---|---|
+| `TELEGRAM_BOT_TOKEN` | Token del bot de Telegram | — |
+| `TELEGRAM_CHAT_ID` | Chat destino de los picks | — |
 | `THE_ODDS_API_KEY` | Clave de The Odds API | — |
 | `BOT_MIN_CONFIDENCE` | Confianza mínima (0-1) | 0.65 |
 | `BOT_MIN_EDGE` | Ventaja mínima sobre el mercado (0-1) | 0.03 |
